@@ -831,9 +831,15 @@
       .catch(function(err) {
         // GAS は POST 後にリダイレクトするため、CORS でレスポンスが読めない場合がある
         // その場合でもデータ送信自体は成功している可能性が高い
-        console.log('Response parse error (data likely sent successfully):', err);
+        // 🆕2026-12-07 みかさんOK: 届いたか読めなかったときに「ありがとう」を出すと、届いていない人が待ち続ける。
+        //   消えない案内を出して、ボタンはもう一度押せるようにする（届いている人は結果メールが来るので送り直さない）
+        console.log('Response parse error:', err);
         document.getElementById('spinnerOverlay').classList.remove('active');
-        finishAndShowThanks();
+        var el = document.getElementById('errorMsg');
+        el.textContent = '送信が確認できませんでした。数分たっても結果のメールが届かないときは、もう一度送ってください。';
+        el.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        document.getElementById('submitBtn').disabled = false;
       });
     };
 
