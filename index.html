@@ -822,6 +822,8 @@
       .then(function(result) {
         document.getElementById('spinnerOverlay').classList.remove('active');
         if (result.success) {
+          /* 2026-12-07 送り終えた数を経路つきで数える（?f= だけ。名前・メールは送らない。失敗しても何も起きない） */
+          try{navigator.sendBeacon('https://sagyoudai.micarp1221.workers.dev/api/beacon',JSON.stringify({p:'karte-done',f:new URLSearchParams(location.search).get('f')||''}))}catch(e){}
           finishAndShowThanks();
         } else {
           showError(result.message);
