@@ -229,7 +229,7 @@
         <svg class="hero-mic-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
         <span class="hero-mic-label" style="white-space:nowrap;">録音する</span>
       </button>
-      <p class="hero-hint">押すと「3・2・1」のあと、録音がはじまります。<span class="hero-hint-sub">最大3分・好きなときに止められます</span></p>
+      <p class="hero-hint">押すと「3・2・1」のあと、録音がはじまります。<span class="hero-hint-sub">最大3分・好きなときに止められます</span><span class="hero-hint-sub">録音した音声は、分析後14日で消します。</span></p>
 
       <div class="hero-upload">
         <a href="#" onclick="document.getElementById('fileInput').click(); return false;">ボイスメモなど、手もとのファイルを使う</a>
@@ -294,12 +294,6 @@
       <p style="color:#43a047; font-weight:600;">✓ この音声で診断します</p>
       <audio id="audioPlayerAccepted" controls></audio>
       <button class="btn btn-retry" onclick="resetAudio()" style="margin-top:8px;">やり直す</button>
-      <!-- 2026-12-22 みかさんOK: 声の行き先を、不安になる場所（録音の直後）に1行で置く。チェックは最初は空 -->
-      <p class="note" style="margin:14px 0 6px; line-height:1.7; text-align:left;">録音した音声は、分析後14日で消します。</p>
-      <label class="consent-check" style="text-align:left; font-size:0.85rem; line-height:1.7; font-weight:400;">
-        <input type="checkbox" id="inputSample">
-        この音声を、14日以降もみかの研究のサンプルとして提供してもよい方は、チェックしてください。
-      </label>
     </div>
   </div>
 
@@ -394,6 +388,14 @@
     <label>今のご自分の声の悩みなどがあれば教えてください</label>
     <p class="note" style="margin-top:0; margin-bottom:8px;">診断結果には反映されませんが、ボイストレーナーみかの発信の参考にさせていただきます。</p>
     <textarea id="inputWorry" placeholder="自由にご記入ください"></textarea>
+  </div>
+
+  <!-- 2026-12-22 みかさん: サンプルにしていいかのチェックは最後。最初は空 -->
+  <div class="card">
+    <label class="consent-check" style="font-size:0.85rem; line-height:1.7; font-weight:400;">
+      <input type="checkbox" id="inputSample">
+      この音声を、14日以降もみかの研究のサンプルとして提供してもよい方は、チェックしてください。
+    </label>
   </div>
 
   <!-- 個人情報同意 -->
