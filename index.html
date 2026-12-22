@@ -268,7 +268,7 @@
       <p style="font-weight:600; margin-bottom:8px;">この音声でよければ、OKを押してください</p>
       <audio id="audioPlayer" controls></audio>
       <div class="confirm-buttons">
-        <button class="btn btn-retry" onclick="resetAudio()">もう一度</button>
+        <button class="btn btn-retry btn-redo" onclick="resetAudio()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.2a7.6 7.6 0 1 0 2.4-5.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M3.6 4.4l.9 4.9 4.9-.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>やり直す</button>
         <button class="btn btn-record" onclick="acceptAudio()" style="font-size:0.95rem; padding:12px 20px;">OK</button>
       </div>
     </div>
@@ -289,7 +289,7 @@
 <!-- ============ 画面2: 声のあとに、かんたんな入力 ============ -->
 <div class="container" id="formContainer" style="display:none;">
   <p class="step-label">ステップ 2 / 3</p>
-  <h1>結果のお届け先</h1>
+  <h1 style="font-size:1.42rem;">結果の<span style="display:inline-block;">お届け先入力</span></h1>
 
   <!-- 音声確定済み -->
   <div class="card recorder-section">
