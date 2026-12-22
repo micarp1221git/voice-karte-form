@@ -133,6 +133,9 @@
     .btn-stop { background: var(--ink); color: var(--white); }
     .btn-retry { color: var(--ink); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
     .btn-retry:hover { text-decoration-thickness: 2px; }
+    /* 2026-12-22 みかさん: 「やり直す」は下線でなく、やり直しと分かる矢印で */
+    .btn-redo, .btn-redo:hover { text-decoration: none; display: inline-flex; align-items: center; gap: 7px; }
+    .btn-redo svg { width: 19px; height: 19px; flex-shrink: 0; }
     .btn-submit { width: 100%; min-height: 62px; font-size: 1rem; letter-spacing: .06em; }
     .confirm-buttons { display: flex; gap: 18px; margin-top: 22px; }
     .confirm-buttons .btn { flex: 1; }
@@ -293,7 +296,7 @@
     <div id="stateAccepted" class="state active">
       <p style="color:#43a047; font-weight:600;">✓ この音声で診断します</p>
       <audio id="audioPlayerAccepted" controls></audio>
-      <button class="btn btn-retry" onclick="resetAudio()" style="margin-top:8px;">やり直す</button>
+      <button class="btn btn-retry btn-redo" onclick="resetAudio()" style="margin-top:8px;"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.2a7.6 7.6 0 1 0 2.4-5.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M3.6 4.4l.9 4.9 4.9-.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>やり直す</button>
     </div>
   </div>
 
