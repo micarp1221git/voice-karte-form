@@ -217,7 +217,7 @@
 
   <div class="hero">
     <h1 class="hero-title">あなたの声、<br>なにタイプ？</h1>
-    <p class="hero-sub">プロの耳が20年の経験できいて、<br>あなたの声の魅力とタイプをみつけます。</p>
+    <p class="hero-sub">歴20年のボイストレーナーが作った分析システムで、<br>あなたの声の魅力とタイプをみつけます。</p>
 
     <div class="voice-stage">
       <div class="voice-portrait" aria-hidden="true"></div>
@@ -294,6 +294,12 @@
       <p style="color:#43a047; font-weight:600;">✓ この音声で診断します</p>
       <audio id="audioPlayerAccepted" controls></audio>
       <button class="btn btn-retry" onclick="resetAudio()" style="margin-top:8px;">やり直す</button>
+      <!-- 2026-12-22 みかさんOK: 声の行き先を、不安になる場所（録音の直後）に1行で置く。チェックは最初は空 -->
+      <p class="note" style="margin:14px 0 6px; line-height:1.7; text-align:left;">録音した音声は、分析後14日で消します。</p>
+      <label class="consent-check" style="text-align:left; font-size:0.85rem; line-height:1.7; font-weight:400;">
+        <input type="checkbox" id="inputSample">
+        この音声を、14日以降もみかの研究のサンプルとして提供してもよい方は、チェックしてください。
+      </label>
     </div>
   </div>
 
@@ -301,8 +307,8 @@
   <div class="card">
     <label>メールアドレス <span class="required">*必須</span></label>
     <p class="note" style="margin-top:0; margin-bottom:8px; line-height:1.7;">
-      診断結果を、このアドレスにお送りします。<br>
-      ※週1回メールマガジンが届きます。解除はカンタンです。
+      10分ほどで、メールに結果が届きます。<br>
+      メールマガジンも届きますが、簡単に解除できます。
     </p>
     <input type="text" id="inputEmail" placeholder="例：example@gmail.com" inputmode="email">
     <p class="field-error" id="errEmail"></p>
@@ -562,6 +568,7 @@
       return;
     }
     showOnly('surveyContainer');
+    /* 2026-12-22 ステップ3に来た数 */ try{navigator.sendBeacon('https://sagyoudai.micarp1221.workers.dev/api/beacon',JSON.stringify({p:'karte-step3',f:new URLSearchParams(location.search).get('f')||''}))}catch(e){}
   }
 
   // --- リセット ---
@@ -580,6 +587,7 @@
     setState('stateAccepted');
     updateSubmitButton();
     showFormScreen();
+    /* 2026-12-22 ステップ2に来た数 */ try{navigator.sendBeacon('https://sagyoudai.micarp1221.workers.dev/api/beacon',JSON.stringify({p:'karte-step2',f:new URLSearchParams(location.search).get('f')||''}))}catch(e){}
   }
 
   // ============================================================
@@ -603,6 +611,7 @@
     setState('stateAccepted');
     updateSubmitButton();
     showFormScreen();
+    /* 2026-12-22 ステップ2に来た数（手もとのファイルを使った場合） */ try{navigator.sendBeacon('https://sagyoudai.micarp1221.workers.dev/api/beacon',JSON.stringify({p:'karte-step2',f:new URLSearchParams(location.search).get('f')||''}))}catch(e){}
   }
 
   // ============================================================
@@ -812,7 +821,7 @@
         mention: '',
         scene: scene,
         worry: document.getElementById('inputWorry').value.trim(),
-        consent: '同意する'
+        consent: '同意する' + (document.getElementById('inputSample').checked ? '｜音声サンプル提供: 可' : '｜音声サンプル提供: なし')
       };
 
       // GAS にPOST（no-cors ではなく redirect:follow で対応）
