@@ -223,9 +223,8 @@
     .charm { font-size: .95rem; line-height: 1.75; margin-top: 2px; }
     .share { margin-top: 14px; }
     .share .btn-share { min-height: 54px; }
-    .share-links { display: none; gap: 26px; margin-top: 12px; font-size: .875rem; }
-    .share-links.active { display: flex; }
-    .share-links a { display: inline-flex; align-items: center; min-height: 44px; }
+    .share-row { display: flex; gap: 8px; }
+    .share-row .btn-share { flex: 1 1 0; width: auto; min-width: 0; padding: 12px 2px; font-size: .8125rem; letter-spacing: .02em; white-space: nowrap; text-decoration: none; }
 
     .more { margin-top: 20px; padding-top: 20px; background: var(--sketch-line) left top / 100% 7px no-repeat; }
     .more h2 { font-size: 1.05rem; font-weight: 700; line-height: 1.6; }
@@ -429,12 +428,12 @@
     </div>
     <p class="charm" id="resultCharm"></p>
     <div class="share">
-      <button class="btn btn-share" type="button" onclick="shareResult()">結果をシェアする</button>
-      <!-- 画像つきのシェアが使えない端末だけ、押したあとに出る -->
-      <p class="share-links" id="shareLinks">
-        <a id="shareX" href="#" target="_blank" rel="noopener">Xにシェア</a>
-        <a id="shareSave" href="#" download="koe-type.png">画像を保存</a>
-      </p>
+      <!-- 行き先ごとのボタン。共有の画面まかせだと、XとインスタがiPhoneの並びしだいで出てこない（12/25 みかさんの試し） -->
+      <div class="share-row">
+        <a class="btn btn-share" id="shareX" href="#" target="_blank" rel="noopener">Xでシェア</a>
+        <a class="btn btn-share" id="shareSave" href="#" download="koe-type.png" onclick="return saveCard()">画像を保存</a>
+        <button class="btn btn-share" id="shareOther" type="button" onclick="shareResult()">ほかのアプリ</button>
+      </div>
     </div>
   </div>
 
@@ -581,7 +580,8 @@
   var MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
   var POLL_MS = 3000;        // タイプが出たか、3秒おきにたずねる
   var GIVE_UP_MS = 90000;    // 90秒たっても出ないときは「メールでお届け」に切り替える（新Macが止まっている日）
-  var SHARE_URL = 'https://micarp1221git.github.io/voice-karte-form/?f=share';
+  var SHARE_BASE = 'https://micarp1221git.github.io/voice-karte-form/';
+  var SHARE_URL = SHARE_BASE + '?f=share';
 
   // 画面に出すタイプの絵と3行（言葉の正: Vault 06_Projects/20261225_診断の流れ作り替え/タイプの3行_下書き.md）
   var TYPES = {
@@ -1032,26 +1032,34 @@
   function prepareShare(t) {
     shareFile = null;
     var card = 'cards/' + t.key + '.png';
-    document.getElementById('shareLinks').classList.remove('active');
     document.getElementById('shareSave').href = card;
     document.getElementById('shareSave').setAttribute('download', 'koe-type-' + t.key + '.png');
-    document.getElementById('shareX').href = 'https://x.com/intent/post?text=' + encodeURIComponent(shareText());
+    // Xは、タイプごとのページ（t/<key>.html）のリンクを渡す。Xがそのページのカードの絵を出す
+    document.getElementById('shareX').href = 'https://x.com/intent/post?text=' +
+      encodeURIComponent('わたしの声は、' + resultType + 'でした。\nあなたの声、なにタイプ？') +
+      '&url=' + encodeURIComponent(SHARE_BASE + 't/' + t.key + '.html');
+    // 共有の画面を出せない端末（パソコンなど）では「ほかのアプリ」を出さない
+    document.getElementById('shareOther').style.display = (navigator.share && navigator.canShare) ? '' : 'none';
     // 押した瞬間に渡せるよう、先に読んでおく（iOS は、押してから時間がたつとシェアの画面を出せない）
     fetch(card).then(function(r) { return r.ok ? r.blob() : null; }).then(function(b) {
       if (b) { try { shareFile = new File([b], 'koe-type-' + t.key + '.png', { type: 'image/png' }); } catch (e) { shareFile = null; } }
     }).catch(function() {});
   }
 
-  function shareResult() {
-    var data = shareFile ? { files: [shareFile], text: shareText() } : null;
+  // 画像を保存: スマホは画像だけを共有の画面に渡す（「画像を保存」で写真に入る）。出せない端末は、ふつうのダウンロード
+  function saveCard() {
+    var data = shareFile ? { files: [shareFile] } : null;
     if (data && navigator.canShare && navigator.canShare(data)) {
-      navigator.share(data).catch(function(e) {
-        if (e && e.name === 'AbortError') return;    // 自分で閉じただけ
-        document.getElementById('shareLinks').classList.add('active');
-      });
-    } else {
-      document.getElementById('shareLinks').classList.add('active');
+      navigator.share(data).catch(function() {});
+      return false;
     }
+    return true;
+  }
+
+  // ほかのアプリ: 画像と文を共有の画面へ（LINE など）
+  function shareResult() {
+    var data = shareFile ? { files: [shareFile], text: shareText() } : { text: shareText() };
+    if (navigator.canShare && navigator.canShare(data)) navigator.share(data).catch(function() {});
   }
 
   // 結果の画面の「メールで受け取る」→ 入力の画面へ。「ひとつ前に戻る」で結果の画面へ
