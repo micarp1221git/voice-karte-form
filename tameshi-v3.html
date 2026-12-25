@@ -229,9 +229,14 @@
     .more { margin-top: 20px; padding-top: 20px; background: var(--sketch-line) left top / 100% 7px no-repeat; }
     .more h2 { font-size: 1.05rem; font-weight: 700; line-height: 1.6; }
     /* サンプルの図は、届く物の「形」が分かる大きさまで小さくする（1画面に収めるため） */
-    .sample { position: relative; width: min(58%, 250px); margin-top: 10px; background: var(--white); border: 1.5px solid var(--ink); }
-    .sample img { display: block; width: 100%; height: auto; }
-    .sample-mark { position: absolute; left: 50%; top: 57%; transform: translate(-50%, -50%); font-weight: 800; font-size: 1rem; letter-spacing: .18em; white-space: nowrap; text-shadow: 0 0 6px #fff, 0 0 6px #fff, 0 0 10px #fff, 0 0 10px #fff; }
+    /* 届く紙の見本。紺の細い線＝ここから中がメールで届く紙、という区切り */
+    .sample-note { margin-top: 8px; font-size: .75rem; font-weight: 650; letter-spacing: .04em; }
+    .samples { display: flex; gap: 8px; margin-top: 4px; }
+    .samples button { flex: 1 1 0; min-width: 0; padding: 0; border: 1.5px solid var(--ink); background: var(--white); cursor: zoom-in; }
+    .samples img { display: block; width: 100%; height: auto; }
+    .sample-big { position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(36, 53, 143, .82); cursor: zoom-out; }
+    .sample-big.active { display: flex; }
+    .sample-big img { max-width: 100%; max-height: 100%; border: 1.5px solid var(--ink); background: var(--white); }
     .gets { list-style: none; margin-top: 8px; }
     .gets li { position: relative; padding-left: 1.2em; font-size: .9rem; font-weight: 650; line-height: 1.65; }
     .gets li::before { content: '・'; position: absolute; left: 0; }
@@ -440,10 +445,13 @@
   <div class="more" id="moreBox">
     <h2 id="moreTitle">あなたの声の詳しい結果を、<br>メールでお届けします</h2>
 
-    <figure class="sample">
-      <img src="sample_radar.png" alt="ボイストレーナーみかの声のグラフ（サンプル）" width="934" height="668">
-      <span class="sample-mark">サンプル</span>
-    </figure>
+    <!-- メールで届く紙3枚（ボイストレーナーみか本人の結果）。押すと大きく見られる -->
+    <p class="sample-note">サンプル（ボイストレーナーみかの結果）</p>
+    <div class="samples">
+      <button type="button" onclick="openSample(1)"><img src="sample/kami_1.jpg" alt="6項目の点数とグラフのサンプル" width="720" height="960"></button>
+      <button type="button" onclick="openSample(2)"><img src="sample/kami_2.jpg" alt="診断文のサンプル" width="720" height="960"></button>
+      <button type="button" onclick="openSample(3)"><img src="sample/kami_3.jpg" alt="声の響きの説明のサンプル" width="720" height="960"></button>
+    </div>
     <ul class="gets">
       <li>あなたの声の6項目の点数とグラフ</li>
       <li>あなたの声について書いた診断文</li>
@@ -453,6 +461,7 @@
     <button class="btn btn-submit more-btn" type="button" onclick="openMail()">メールで受け取る</button>
   </div>
 </div>
+<div class="sample-big" id="sampleBig" onclick="this.classList.remove('active')"><img id="sampleBigImg" alt="メールで届く紙のサンプル"></div>
 
 <!-- ============ 画面5: 入力（「メールで受け取る」を押した方だけ。90秒たっても結果が出ないときも、この画面） ============ -->
 <div class="container" id="nyuryokuScreen" style="display:none;">
@@ -607,6 +616,7 @@
   var pollTimer = null;
   var giveUpTimer = null;
   var resultType = '';
+  var sampleFile = null;     // シェアの2枚目（メールで届く紙の見本）
   var shareFile = null;      // シェア用のカード画像（結果が出たときに先に読んでおく）
 
   // 計測: ページ名と ?f= だけを作業台へ。名前・メールは送らない。失敗しても何も起きない
@@ -1044,11 +1054,28 @@
     fetch(card).then(function(r) { return r.ok ? r.blob() : null; }).then(function(b) {
       if (b) { try { shareFile = new File([b], 'koe-type-' + t.key + '.png', { type: 'image/png' }); } catch (e) { shareFile = null; } }
     }).catch(function() {});
+    // 2枚目＝メールで届く紙の見本（「こんなのが届く」が、シェアを見た人にも伝わるように）
+    if (!sampleFile) fetch('cards/sample.png').then(function(r) { return r.ok ? r.blob() : null; }).then(function(b) {
+      if (b) { try { sampleFile = new File([b], 'koe-type-sample.png', { type: 'image/png' }); } catch (e) { sampleFile = null; } }
+    }).catch(function() {});
+  }
+
+  // シェアに渡す画像: タイプのカード＋見本の2枚。2枚を渡せない端末は、カードの1枚
+  function shareFiles() {
+    if (!shareFile) return null;
+    if (sampleFile && navigator.canShare && navigator.canShare({ files: [shareFile, sampleFile] })) return [shareFile, sampleFile];
+    return [shareFile];
+  }
+
+  // 届く紙の見本を大きく見る
+  function openSample(n) {
+    document.getElementById('sampleBigImg').src = 'sample/kami_' + n + '.jpg';
+    document.getElementById('sampleBig').classList.add('active');
   }
 
   // 画像を保存: スマホは画像だけを共有の画面に渡す（「画像を保存」で写真に入る）。出せない端末は、ふつうのダウンロード
   function saveCard() {
-    var data = shareFile ? { files: [shareFile] } : null;
+    var f = shareFiles(); var data = f ? { files: f } : null;
     if (data && navigator.canShare && navigator.canShare(data)) {
       navigator.share(data).catch(function() {});
       return false;
@@ -1058,7 +1085,7 @@
 
   // ほかのアプリ: 画像と文を共有の画面へ（LINE など）
   function shareResult() {
-    var data = shareFile ? { files: [shareFile], text: shareText() } : { text: shareText() };
+    var f = shareFiles(); var data = f ? { files: f, text: shareText() } : { text: shareText() };
     if (navigator.canShare && navigator.canShare(data)) navigator.share(data).catch(function() {});
   }
 
