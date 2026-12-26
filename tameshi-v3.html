@@ -223,8 +223,7 @@
     .charm { font-size: .95rem; line-height: 1.75; margin-top: 2px; }
     .share { margin-top: 14px; }
     .share .btn-share { min-height: 54px; }
-    .share-row { display: flex; gap: 8px; }
-    .share-row .btn-share { flex: 1 1 0; width: auto; min-width: 0; padding: 12px 2px; font-size: .8125rem; letter-spacing: .02em; white-space: nowrap; text-decoration: none; }
+    .share .btn-share { display: flex; align-items: center; justify-content: center; text-decoration: none; }
 
     .more { margin-top: 20px; padding-top: 20px; background: var(--sketch-line) left top / 100% 7px no-repeat; }
     .more h2 { font-size: 1.05rem; font-weight: 700; line-height: 1.6; }
@@ -433,20 +432,16 @@
     </div>
     <p class="charm" id="resultCharm"></p>
     <div class="share">
-      <!-- 行き先ごとのボタン。共有の画面まかせだと、XとインスタがiPhoneの並びしだいで出てこない（12/25 みかさんの試し） -->
-      <div class="share-row">
-        <a class="btn btn-share" id="shareX" href="#" target="_blank" rel="noopener">Xでシェア</a>
-        <a class="btn btn-share" id="shareSave" href="#" download="koe-type.png" onclick="return saveCard()">画像を保存</a>
-        <button class="btn btn-share" id="shareOther" type="button" onclick="shareResult()">ほかのアプリ</button>
-      </div>
+      <!-- シェアのボタンは1つ（12/26 みかさん「1つが迷わなくていい」）。渡すのは、結果と届く紙の見本が1枚に入ったカード -->
+      <a class="btn btn-share" id="shareBtn" href="#" target="_blank" rel="noopener" onclick="return shareResult()">シェアする</a>
     </div>
   </div>
 
   <div class="more" id="moreBox">
     <h2 id="moreTitle">あなたの声の詳しい結果を、<br>メールでお届けします</h2>
 
-    <!-- メールで届く紙3枚（ボイストレーナーみか本人の結果）。押すと大きく見られる -->
-    <p class="sample-note">サンプル（ボイストレーナーみかの結果）</p>
+    <!-- メールで届く紙3枚の見本。押すと大きく見られる -->
+    <p class="sample-note">サンプル</p>
     <div class="samples">
       <button type="button" onclick="openSample(1)"><img src="sample/kami_1.jpg" alt="6項目の点数とグラフのサンプル" width="720" height="960"></button>
       <button type="button" onclick="openSample(2)"><img src="sample/kami_2.jpg" alt="診断文のサンプル" width="720" height="960"></button>
@@ -616,7 +611,6 @@
   var pollTimer = null;
   var giveUpTimer = null;
   var resultType = '';
-  var sampleFile = null;     // シェアの2枚目（メールで届く紙の見本）
   var shareFile = null;      // シェア用のカード画像（結果が出たときに先に読んでおく）
 
   // 計測: ページ名と ?f= だけを作業台へ。名前・メールは送らない。失敗しても何も起きない
@@ -1042,29 +1036,14 @@
   function prepareShare(t) {
     shareFile = null;
     var card = 'cards/' + t.key + '.png';
-    document.getElementById('shareSave').href = card;
-    document.getElementById('shareSave').setAttribute('download', 'koe-type-' + t.key + '.png');
-    // Xは、タイプごとのページ（t/<key>.html）のリンクを渡す。Xがそのページのカードの絵を出す
-    document.getElementById('shareX').href = 'https://x.com/intent/post?text=' +
+    // 共有の画面を出せない端末（パソコンなど）は、Xの投稿画面を開く。タイプごとのページ（t/<key>.html）のカードの絵が出る
+    document.getElementById('shareBtn').href = 'https://x.com/intent/post?text=' +
       encodeURIComponent('わたしの声は、' + resultType + 'でした。\nあなたの声、なにタイプ？') +
       '&url=' + encodeURIComponent(SHARE_BASE + 't/' + t.key + '.html');
-    // 共有の画面を出せない端末（パソコンなど）では「ほかのアプリ」を出さない
-    document.getElementById('shareOther').style.display = (navigator.share && navigator.canShare) ? '' : 'none';
     // 押した瞬間に渡せるよう、先に読んでおく（iOS は、押してから時間がたつとシェアの画面を出せない）
     fetch(card).then(function(r) { return r.ok ? r.blob() : null; }).then(function(b) {
       if (b) { try { shareFile = new File([b], 'koe-type-' + t.key + '.png', { type: 'image/png' }); } catch (e) { shareFile = null; } }
     }).catch(function() {});
-    // 2枚目＝メールで届く紙の見本（「こんなのが届く」が、シェアを見た人にも伝わるように）
-    if (!sampleFile) fetch('cards/sample.png').then(function(r) { return r.ok ? r.blob() : null; }).then(function(b) {
-      if (b) { try { sampleFile = new File([b], 'koe-type-sample.png', { type: 'image/png' }); } catch (e) { sampleFile = null; } }
-    }).catch(function() {});
-  }
-
-  // シェアに渡す画像: タイプのカード＋見本の2枚。2枚を渡せない端末は、カードの1枚
-  function shareFiles() {
-    if (!shareFile) return null;
-    if (sampleFile && navigator.canShare && navigator.canShare({ files: [shareFile, sampleFile] })) return [shareFile, sampleFile];
-    return [shareFile];
   }
 
   // 届く紙の見本を大きく見る
@@ -1073,20 +1052,15 @@
     document.getElementById('sampleBig').classList.add('active');
   }
 
-  // 画像を保存: スマホは画像だけを共有の画面に渡す（「画像を保存」で写真に入る）。出せない端末は、ふつうのダウンロード
-  function saveCard() {
-    var f = shareFiles(); var data = f ? { files: f } : null;
+  // シェアする: スマホは、カードの画像だけを共有の画面へ渡す。
+  // 画像だけにするのは、文やリンクを一緒に渡すと、並ぶアプリが減るため（12/25 みかさんの試しで X とインスタが出なかった）
+  function shareResult() {
+    var data = shareFile ? { files: [shareFile] } : null;
     if (data && navigator.canShare && navigator.canShare(data)) {
       navigator.share(data).catch(function() {});
       return false;
     }
     return true;
-  }
-
-  // ほかのアプリ: 画像と文を共有の画面へ（LINE など）
-  function shareResult() {
-    var f = shareFiles(); var data = f ? { files: f, text: shareText() } : { text: shareText() };
-    if (navigator.canShare && navigator.canShare(data)) navigator.share(data).catch(function() {});
   }
 
   // 結果の画面の「メールで受け取る」→ 入力の画面へ。「ひとつ前に戻る」で結果の画面へ
