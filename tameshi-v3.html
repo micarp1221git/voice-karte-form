@@ -51,8 +51,8 @@
     .hero-title { isolation: isolate; }
     .hero-sub { font-size: .85rem; line-height: 1.95; margin-top: 23px; }
     .voice-stage { position: relative; margin-top: 24px; }
-    .voice-portrait { position: absolute; z-index: 2; width: 270px; height: 270px; left: -48px; top: 150px; background: url('chars/nuki/neko-big.png') center / contain no-repeat; mix-blend-mode: multiply; pointer-events: none; }
-    .hero-topic { width: fit-content; font-size: .9rem; line-height: 1.9; padding: 0 0 10px; margin: 0 0 12px; }
+    .voice-portrait { position: absolute; z-index: 2; width: 236px; height: 236px; left: -44px; top: 79px; background: url('chars/nuki/neko-big.png') center / contain no-repeat; mix-blend-mode: multiply; pointer-events: none; }
+    .hero-topic { width: fit-content; font-size: .9rem; line-height: 1.9; padding: 0 0 10px; margin: 0 0 42px; }
     .hero-mic {
       position: relative; isolation: isolate;
       width: var(--record-size); height: var(--record-size);
@@ -70,7 +70,7 @@
     .hero-mic-svg path { stroke: var(--ink); stroke-width: 1.6; }
     .hero-mic-icon { font-size: 2rem; }
     .hero-mic-label { font-family: var(--display); font-size: 1.18rem; font-weight: 800; letter-spacing: .06em; line-height: 1.5; }
-    .hero-hint { position: relative; margin-top: 175px; font-size: .76rem; line-height: 1.9; text-align: left; }
+    .hero-hint { position: relative; margin-top: 58px; font-size: .76rem; line-height: 1.9; text-align: left; }
     .hero-hint-sub { display: block; font-size: .72rem; margin-top: 3px; }
     .hero-upload { margin-top: 23px; padding-top: 15px; font-size: .78rem; }
     .hero-upload a { display: inline-flex; align-items: center; min-height: 42px; }
@@ -86,7 +86,7 @@
     .hero-count:hover::before, .hero-count:active::before { transform: none; }
     .hero-count span { font-family: 'Avenir Next', 'Trebuchet MS', sans-serif; font-size: 4.8rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; animation: countPop 1s ease-out infinite; }
     @keyframes countPop { 0% { transform: scale(1.12); opacity: .4; } 30%, 100% { transform: scale(1); opacity: 1; } }
-    .rec-live { display: flex; align-items: center; gap: 8px; min-height: 60px; padding-bottom: 10px; margin: 0 0 12px; font-size: .9rem; font-weight: 700; }
+    .rec-live { display: flex; align-items: center; gap: 8px; min-height: 60px; padding-bottom: 10px; margin: 0 0 42px; font-size: .9rem; font-weight: 700; }
     .rec-time { font-family: 'Avenir Next', sans-serif; font-variant-numeric: tabular-nums; font-size: 1.25rem; margin-left: 4px; }
     .rec-max { font-size: .8rem; font-weight: 400; }
     .recording-dot { width: 8px; height: 8px; background: var(--coral); border-radius: 50%; animation: blink 1s infinite; }
@@ -260,10 +260,10 @@
       :root { --record-size: 190px; }
       .container { padding: 40px 36px 48px; }
       .voice-stage { margin-top: 26px; }
-      .voice-portrait { width: 320px; height: 320px; left: -44px; top: 150px; }
-      .hero-topic { margin-bottom: 20px; }
-      #stateReady .hero-topic, .rec-live { min-height: 60px; margin-bottom: 20px; }
-      .hero-hint { margin-top: 210px; font-size: .8rem; }
+      .voice-portrait { width: 250px; height: 250px; left: 0; top: 84px; }
+      .hero-topic { margin-bottom: 50px; }
+      #stateReady .hero-topic, .rec-live { min-height: 60px; margin-bottom: 50px; }
+      .hero-hint { margin-top: 60px; font-size: .8rem; }
       .hero-hint-sub { font-size: .75rem; }
       .hero-note { font-size: .75rem; }
       .src-grid { grid-template-columns: 1fr 1fr; column-gap: 18px; }
@@ -274,8 +274,8 @@
       .container { padding: 24px 18px 32px; }
       .hero-sub { font-size: .75rem; }
       .hero-topic { font-size: .76rem; padding-bottom: 10px; min-height: 58px; }
-      .voice-portrait { width: 275px; height: 275px; left: -50px; top: 104px; }
-      .hero-hint { margin-top: 126px; font-size: .72rem; }
+      .voice-portrait { width: 200px; height: 200px; left: -40px; top: 86px; }
+      .hero-hint { margin-top: 44px; font-size: .72rem; }
       .hero-hint-sub { font-size: .69rem; }
       .hero-upload { font-size: .72rem; }
       .hero-note { font-size: .62rem; }
