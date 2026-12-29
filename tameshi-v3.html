@@ -749,16 +749,34 @@
       return;
     }
 
-    audioMimeType = file.type || 'audio/webm';
-    document.getElementById('uploadFilename').textContent = file.name;
-
-    audioBlob = file;
+    // 長さを先に見る: 5秒に届かないファイルは、送る前に同じ案内を出す（12/29 みかさん）。
+    // 長さが読めない形式は、そのまま通す（判定の側でもう一度見ている）
     var url = URL.createObjectURL(file);
-    document.getElementById('audioPlayerAccepted').src = url;
-    setState('stateAccepted');
-    updateSubmitButton();
-    showFormScreen();
-    beacon('karte-step2');   // 録音できた（手もとのファイルを使った場合）
+    var probe = new Audio();
+    var decided = false;
+    function decide(sec) {
+      if (decided) return;
+      decided = true;
+      if (isFinite(sec) && sec > 0 && sec < MIN_SECONDS) {
+        URL.revokeObjectURL(url);
+        input.value = '';
+        showError(MSG_SHORT);
+        return;
+      }
+      audioMimeType = file.type || 'audio/webm';
+      document.getElementById('uploadFilename').textContent = file.name;
+      audioBlob = file;
+      document.getElementById('audioPlayerAccepted').src = url;
+      setState('stateAccepted');
+      updateSubmitButton();
+      showFormScreen();
+      beacon('karte-step2');   // 録音できた（手もとのファイルを使った場合）
+    }
+    probe.onloadedmetadata = function() { decide(probe.duration); };
+    probe.onerror = function() { decide(NaN); };
+    setTimeout(function() { decide(NaN); }, 3000);
+    probe.preload = 'metadata';
+    probe.src = url;
   }
 
   // ============================================================
