@@ -50,7 +50,7 @@
     .hero-title { isolation: isolate; }
     .hero-sub { font-size: .85rem; line-height: 1.95; margin-top: 23px; }
     .voice-stage { position: relative; margin-top: 24px; }
-    .voice-portrait { position: absolute; z-index: 2; width: 236px; height: 236px; left: -44px; top: 79px; background: url('chars/neko-big.png') center / contain no-repeat; mix-blend-mode: multiply; pointer-events: none; }
+    .voice-portrait { position: absolute; z-index: 2; width: 236px; height: 236px; left: -44px; top: 79px; background: url('chars/nuki/neko-big.png') center / contain no-repeat; mix-blend-mode: multiply; pointer-events: none; }
     .hero-topic { width: fit-content; font-size: .9rem; line-height: 1.9; padding: 0 0 10px; margin: 0 0 42px; }
     .hero-mic {
       position: relative; isolation: isolate;
@@ -106,7 +106,7 @@
     /* Forms feel like the same illustrated sheet, with quiet ruled fields. */
     .step-label { width: fit-content; font-size: .75rem; font-weight: 600; letter-spacing: .08em; margin: 0 0 12px; padding-bottom: 8px; background: var(--sketch-line) left bottom / 100% 6px no-repeat; }
     #formContainer > h1, #surveyContainer > h1 { position: relative; padding-right: 80px; margin-bottom: 24px; }
-    #formContainer > h1::after, #surveyContainer > h1::after { content: ''; position: absolute; width: 82px; height: 82px; right: -5px; bottom: -8px; background: url('chars/neko-big.png') center / contain no-repeat; mix-blend-mode: multiply; }
+    #formContainer > h1::after, #surveyContainer > h1::after { content: ''; position: absolute; width: 82px; height: 82px; right: -5px; bottom: -8px; background: url('chars/nuki/neko-big.png') center / contain no-repeat; mix-blend-mode: multiply; }
     .card { position: relative; padding: 26px 0; margin: 0; background: var(--sketch-line) left top / 100% 7px no-repeat; }
     /* 2026-12-22 みかさん: 役目のない横線を外す（題名の下・音声の確認とメール欄の間） */
     #formContainer .card.recorder-section, #formContainer .card.recorder-section + .card { background: none; }
@@ -184,6 +184,77 @@
     .upload-area:hover { background-color: var(--peach); }
     .upload-area input[type='file'] { display: none; }
 
+    /* ===== ここから下は 2026-12-25 の流れ（録音 → 性別・年代 → 分析中 → 結果 → メール）。値は見本 mihon.html のまま ===== */
+    .screen { display: none; }
+    .screen.active { display: block; }
+    .btn-share { width: 100%; min-height: 62px; font-size: 1rem; letter-spacing: .06em; color: var(--ink); background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%2064%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M5%208%20Q100%203%20204%206%20T395%205%20L394%2031%20L396%2057%20Q304%2054%20202%2058%20T4%2056%20L6%2032%20Z%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%2324358F%22%20stroke-width%3D%221.8%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") center / 100% 100% no-repeat; }
+    /* 性別・年代の画面: 区切りの線は置かない（12/22 の「役目のない横線を外す」と同じ） */
+    #seibetsuScreen .card { background: none; }
+    #seibetsuScreen .card.recorder-section { padding-top: 6px; padding-bottom: 10px; }
+    #seibetsuScreen .consent-section { padding-top: 0; }
+    #seibetsuScreen .consent-section details { margin-bottom: 0; }
+    .keep-note { font-size: .8rem; line-height: 1.85; margin-bottom: 4px; }
+    .send-error { margin: 0 0 16px; }
+
+    /* 待ち */
+    .wait-title { font-size: 1.8rem; line-height: 1.5; letter-spacing: .02em; }
+    .wait-text { font-size: .9rem; line-height: 1.9; margin-top: 22px; }
+    .voice-lineup.wait-lineup { width: 100%; max-width: none; margin: 52px 0 0; }
+    .wait-lineup img { animation: hop 2.8s ease-in-out infinite; }
+    .wait-lineup img:nth-child(2) { animation-delay: .4s; }
+    .wait-lineup img:nth-child(3) { animation-delay: .8s; }
+    .wait-lineup img:nth-child(4) { animation-delay: 1.2s; }
+    .wait-lineup img:nth-child(5) { animation-delay: 1.6s; }
+    .wait-lineup img:nth-child(6) { animation-delay: 2s; }
+    .wait-lineup img:nth-child(7) { animation-delay: 2.4s; }
+    @keyframes hop { 0%, 22%, 100% { transform: translateY(0); } 11% { transform: translateY(-12px); } }
+
+    /* 結果 */
+    #kekkaScreen { overflow-x: clip; padding-top: 14px; padding-bottom: 22px; }
+    /* --ct / --cr: 絵がマイクを前に出している2タイプ（クジャク・クジラ）だけ、名前の行に重ならない所まで絵を下げる */
+    .result { --ct: 0px; --cr: -38px; position: relative; min-height: calc(176px + var(--ct)); }
+    .result-pre, .result-type { position: relative; z-index: 1; }
+    .result-pre { font-family: var(--display); font-weight: 800; font-size: 1.2rem; line-height: 1.5; letter-spacing: .04em; padding-top: 26px; }
+    /* タイプ名は見本の大きさ（2.5rem）。字数の多い名前（クジャクタイプなど）は、絵に重ならない幅まで下げる */
+    .result-type { --n: 5; isolation: isolate; width: fit-content; font-size: min(2.5rem, calc((min(100vw, 520px) - 190px) / var(--n))); line-height: 1.38; letter-spacing: .02em; white-space: nowrap; }
+    .result-type::after { content: ''; position: absolute; z-index: -1; left: 0; right: 2px; bottom: -5px; height: 15px; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20220%2020%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M5%2010%20Q55%205%20109%209%20T214%205%22%20fill%3D%22none%22%20stroke%3D%22%23FBA48C%22%20stroke-width%3D%229%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M3%2012%20Q52%2010%20107%2012%20T215%209%22%20fill%3D%22none%22%20stroke%3D%22%2324358F%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E") no-repeat center / 100% 100%; }
+    .result-char { position: absolute; right: var(--cr); top: var(--ct); width: 184px; height: 184px; background: center / contain no-repeat; mix-blend-mode: multiply; }
+    .charm { font-size: .95rem; line-height: 1.75; margin-top: 2px; }
+    .share { margin-top: 14px; }
+    .share .btn-share { min-height: 54px; }
+    .share .btn-share { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+
+    .more { margin-top: 20px; padding-top: 20px; background: var(--sketch-line) left top / 100% 7px no-repeat; }
+    .more h2 { font-size: 1.05rem; font-weight: 700; line-height: 1.6; }
+    /* サンプルの図は、届く物の「形」が分かる大きさまで小さくする（1画面に収めるため） */
+    /* 届く紙の見本。紺の細い線＝ここから中がメールで届く紙、という区切り */
+    .sample-note { margin-top: 8px; font-size: .75rem; font-weight: 650; letter-spacing: .04em; }
+    .samples { display: flex; gap: 8px; margin-top: 4px; }
+    .samples button { flex: 1 1 0; min-width: 0; padding: 0; border: 1.5px solid var(--ink); background: var(--white); cursor: zoom-in; }
+    .samples img { display: block; width: 100%; height: auto; }
+    .sample-big { position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(36, 53, 143, .82); cursor: zoom-out; }
+    .sample-big.active { display: flex; }
+    .sample-big img { max-width: 100%; max-height: 100%; border: 1.5px solid var(--ink); background: var(--white); }
+    .gets { list-style: none; margin-top: 8px; }
+    .gets li { position: relative; padding-left: 1.2em; font-size: .9rem; font-weight: 650; line-height: 1.65; }
+    .gets li::before { content: '・'; position: absolute; left: 0; }
+    .more-btn { margin-top: 14px; }
+    .mail { margin-top: 0; }
+    .okure-title { font-size: 1.05rem; font-weight: 700; line-height: 1.7; }
+    #okureBox { margin-bottom: 26px; }
+    #okureBox .btn-redo { min-height: 44px; padding: 6px 2px; margin-top: 10px; }
+    .mail .mail-note { font-size: .75rem; line-height: 1.7; margin: -13px 0 25px; }
+    .mail .card { background: none; padding: 0 0 25px; }
+    .mail .consent-section { padding-bottom: 22px; }
+
+    /* 送ったあと */
+    #doneScreen { padding-top: 60px; }
+    .done-icon { display: flex; align-items: center; justify-content: center; width: 70px; height: 70px; background: var(--sketch-circle) center / contain no-repeat; margin-bottom: 22px; }
+    .done-icon svg { width: 30px; height: 30px; }
+    #doneScreen h2 { font-family: var(--display); font-size: 1.35rem; line-height: 1.6; margin-bottom: 14px; }
+    #doneScreen p { font-size: .95rem; line-height: 1.9; }
+    #doneScreen .contact { margin-top: 26px; padding-top: 24px; font-size: .8rem; background: var(--sketch-line) left top / 100% 7px no-repeat; }
+
     @media (min-width: 480px) {
       :root { --record-size: 190px; }
       .container { padding: 40px 36px 48px; }
@@ -235,7 +306,7 @@
         <svg class="hero-mic-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
         <span class="hero-mic-label" style="white-space:nowrap;">録音する</span>
       </button>
-      <p class="hero-hint">押すと「3・2・1」のあと、録音がはじまります。<span class="hero-hint-sub">録音時間：数秒〜3分</span><span class="hero-hint-sub">録音した音声は、分析後14日で消します。</span></p>
+      <p class="hero-hint">押すと「3・2・1」のあと、録音がはじまります。<span class="hero-hint-sub">録音時間：5秒〜3分</span><span class="hero-hint-sub">録音した音声は、分析後14日で消します。</span></p>
 
       <div class="hero-upload">
         <a href="#" onclick="document.getElementById('fileInput').click(); return false;">ボイスメモなど、手もとのファイルを使う</a>
@@ -277,23 +348,20 @@
     </div>
     </div>
     <div class="voice-lineup" aria-hidden="true">
-      <img src="chars/neko.png" alt="" width="240" height="240">
-      <img src="chars/inu.png" alt="" width="240" height="240">
-      <img src="chars/hitsuji.png" alt="" width="240" height="240">
-      <img src="chars/inko.png" alt="" width="240" height="240">
-      <img src="chars/kuma.png" alt="" width="240" height="240">
-      <img src="chars/kujira.png" alt="" width="240" height="240">
-      <img src="chars/kujaku.png" alt="" width="240" height="240">
+      <img src="chars/nuki/neko.png" alt="" width="240" height="240">
+      <img src="chars/nuki/inu.png" alt="" width="240" height="240">
+      <img src="chars/nuki/hitsuji.png" alt="" width="240" height="240">
+      <img src="chars/nuki/inko.png" alt="" width="240" height="240">
+      <img src="chars/nuki/kuma.png" alt="" width="240" height="240">
+      <img src="chars/nuki/kujira.png" alt="" width="240" height="240">
+      <img src="chars/nuki/kujaku.png" alt="" width="240" height="240">
     </div>
 
   </div>
 </div>
 
-<!-- ============ 画面2: 声のあとに、かんたんな入力 ============ -->
-<div class="container" id="formContainer" style="display:none;">
-  <p class="step-label">ステップ 2 / 3</p>
-  <h1 style="font-size:1.42rem;">結果の<span style="display:inline-block;">お届け先入力</span></h1>
-
+<!-- ============ 画面2: 性別・年代を選んで、音声を送る（メール・名前はまだ聞かない） ============ -->
+<div class="container" id="seibetsuScreen" style="display:none;">
   <!-- 音声確定済み -->
   <div class="card recorder-section">
     <div id="stateAccepted" class="state active">
@@ -303,22 +371,8 @@
     </div>
   </div>
 
-  <!-- 基本情報 -->
   <div class="card">
-    <label>メールアドレス <span class="required">*必須</span></label>
-    <p class="note" style="margin-top:0; margin-bottom:8px; line-height:1.7;">
-      10分ほどで、メールに結果が届きます。<br>
-      メールマガジンも届きますが、簡単に解除できます。
-    </p>
-    <input type="text" id="inputEmail" placeholder="例：example@gmail.com" inputmode="email">
-    <p class="field-error" id="errEmail"></p>
-
-    <label>お名前（声タイプ別診断に記載されます） <span class="required">*必須</span></label>
-    <p class="note" style="margin-top:0; margin-bottom:8px;">ハンドルネームでOK</p>
-    <input type="text" id="inputName" placeholder="例：山田太郎">
-    <p class="field-error" id="errName"></p>
-
-    <label>性別：音声分析で使用（診断文には非表示） <span class="required">*必須</span></label>
+    <label for="inputGender">性別 <span class="required">*必須</span></label>
     <select id="inputGender">
       <option value="">選択してください</option>
       <option value="男性">男性</option>
@@ -327,7 +381,7 @@
     </select>
     <p class="field-error" id="errGender"></p>
 
-    <label>年代：診断文には非表示</label>
+    <label for="inputAge">年代</label>
     <select id="inputAge">
       <option value="">選択してください</option>
       <option value="10代">10代</option>
@@ -339,140 +393,209 @@
       <option value="70代">70代</option>
       <option value="80代以上">80代以上</option>
     </select>
-
-    <label>職業</label>
-    <select id="inputJob">
-      <option value="">選択してください</option>
-      <option value="経営者・役員">経営者・役員</option>
-      <option value="会社員（総合職）">会社員（総合職）</option>
-      <option value="会社員（一般職）">会社員（一般職）</option>
-      <option value="パート・アルバイト">パート・アルバイト</option>
-      <option value="自営業・フリーランス">自営業・フリーランス</option>
-      <option value="専業主婦・主夫">専業主婦・主夫</option>
-      <option value="学生">学生</option>
-      <option value="無回答">無回答</option>
-    </select>
-
+    <p class="note" style="margin:-13px 0 0;">性別と年代は、声の分析にだけ使います。結果にも外にも出しません</p>
   </div>
 
-  <button class="btn btn-submit" onclick="goSurvey()">次へ</button>
+  <!-- 音声を送る前に読める位置 -->
+  <div class="card consent-section">
+    <p class="keep-note">録音した音声は、分析後14日で消します</p>
+    <div data-toriatsukai></div>
+  </div>
+
+  <div id="errSend" class="error-msg send-error"></div>
+  <button class="btn btn-submit" id="sendAudioBtn" onclick="sendAudio()" disabled>送信する</button>
 </div>
 
-<!-- ============ 画面3: かんたんアンケート ============ -->
-<div class="container" id="surveyContainer" style="display:none;">
-  <p class="step-label">ステップ 3 / 3</p>
-  <h1>アンケート</h1>
+<!-- ============ 画面3: 待ち（音声を送ったあと、タイプが出るまで） ============ -->
+<div class="container" id="waitScreen" style="display:none;">
+  <h1 class="wait-title">分析中…</h1>
+  <p class="wait-text">1分ほどで、この画面に<br>あなたの声のタイプが出ます。</p>
+  <div class="voice-lineup wait-lineup" aria-hidden="true">
+    <img src="chars/nuki/neko.png" alt="" width="240" height="240">
+    <img src="chars/nuki/inu.png" alt="" width="240" height="240">
+    <img src="chars/nuki/hitsuji.png" alt="" width="240" height="240">
+    <img src="chars/nuki/inko.png" alt="" width="240" height="240">
+    <img src="chars/nuki/kuma.png" alt="" width="240" height="240">
+    <img src="chars/nuki/kujira.png" alt="" width="240" height="240">
+    <img src="chars/nuki/kujaku.png" alt="" width="240" height="240">
+  </div>
+</div>
 
-  <!-- どこで知りましたか -->
-  <div class="card">
-    <label>どこで声タイプ診断を知りましたか？（複数選択可） <span class="required">*必須</span></label>
-    <div class="checkbox-group src-grid" id="sourceGroup">
-      <label><input type="checkbox" value="instagram投稿"> instagram投稿</label>
-      <label><input type="checkbox" value="instagramリール"> instagramリール</label>
-      <label><input type="checkbox" value="instagramストーリーズ"> instagramストーリーズ</label>
-      <label><input type="checkbox" value="instagramその他"> instagramその他</label>
-      <label><input type="checkbox" value="X(旧Twitter)"> X(旧Twitter)</label>
-      <label><input type="checkbox" value="note"> note</label>
-      <label><input type="checkbox" value="Voicy"> Voicy</label>
-      <label><input type="checkbox" value="stand. fm"> stand. fm</label>
-      <label><input type="checkbox" value="spotify"> spotify</label>
-      <label><input type="checkbox" value="YouTube"> YouTube</label>
-      <label><input type="checkbox" value="Udemy"> Udemy</label>
-      <label><input type="checkbox" value="その他" id="sourceOtherCheck"> その他</label>
-      <input type="text" id="sourceOtherText" class="checkbox-other-text" placeholder="その他の内容を入力">
+<!-- ============ 画面4: 結果（ここで終わってよい。下はもっと欲しい方だけ） ============ -->
+<div class="container" id="kekkaScreen" style="display:none;">
+  <div class="result-wrap" id="resultWrap">
+    <div class="result">
+      <div class="result-char" id="resultChar" role="img"></div>
+      <p class="result-pre">あなたは</p>
+      <h1 class="result-type" id="resultType"></h1>
+    </div>
+    <p class="charm" id="resultCharm"></p>
+    <div class="share">
+      <!-- シェアのボタンは1つ（12/26 みかさん「1つが迷わなくていい」）。渡すのは、結果と届く紙の見本が1枚に入ったカード -->
+      <a class="btn btn-share" id="shareBtn" href="#" target="_blank" rel="noopener" onclick="return shareResult()">シェアする</a>
     </div>
   </div>
 
-  <!-- 声を使う場面 / 悩み -->
-  <div class="card">
-    <label>声を使う場面 <span class="required">*必須</span></label>
-    <input type="text" id="inputScene" placeholder="例：接客、営業、プレゼンテーション、配信、日常会話など">
+  <div class="more" id="moreBox">
+    <h2 id="moreTitle">あなたの声の詳しい結果を、<br>メールでお届けします</h2>
 
+    <!-- メールで届く紙3枚の見本。押すと大きく見られる -->
+    <p class="sample-note">サンプル</p>
+    <div class="samples">
+      <button type="button" onclick="openSample(1)"><img src="sample/kami_1.jpg" alt="6項目の点数とグラフのサンプル" width="720" height="960"></button>
+      <button type="button" onclick="openSample(2)"><img src="sample/kami_2.jpg" alt="診断文のサンプル" width="720" height="960"></button>
+      <button type="button" onclick="openSample(3)"><img src="sample/kami_3.jpg" alt="声の響きの説明のサンプル" width="720" height="960"></button>
+    </div>
+    <ul class="gets">
+      <li>あなたの声の6項目の点数とグラフ</li>
+      <li>あなたの声について書いた診断文</li>
+      <li>あなた向けの声の使い方を1つ</li>
+    </ul>
+
+    <button class="btn btn-submit more-btn" type="button" onclick="openMail()">メールで受け取る</button>
   </div>
+</div>
+<div class="sample-big" id="sampleBig" onclick="this.classList.remove('active')"><img id="sampleBigImg" alt="メールで届く紙のサンプル"></div>
 
-  <div class="card">
-    <label>今のご自分の声の悩みなどがあれば教えてください</label>
-    <p class="note" style="margin-top:0; margin-bottom:8px;">診断結果には反映されませんが、ボイストレーナーみかの発信の参考にさせていただきます。</p>
-    <textarea id="inputWorry" placeholder="自由にご記入ください"></textarea>
+<!-- ============ 画面5: 入力（「メールで受け取る」を押した方だけ。90秒たっても結果が出ないときも、この画面） ============ -->
+<div class="container" id="nyuryokuScreen" style="display:none;">
+  <!-- 90秒たっても出ないときだけ出る: やり直すか、メールで受け取るか -->
+  <div id="okureBox" style="display:none;">
+    <h2 class="okure-title">分析に時間がかかっています。<br>再度やり直していただくか、<br>メールアドレスを入れていただくと、<br>結果をメールでお届けします</h2>
+    <button class="btn btn-retry btn-redo" type="button" onclick="resetAudio()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.2a7.6 7.6 0 1 0 2.4-5.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M3.6 4.4l.9 4.9 4.9-.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>やり直す</button>
   </div>
+  <div>
+    <div class="mail">
+      <label for="inputEmail">メールアドレス <span class="required">*必須</span></label>
+      <input type="text" id="inputEmail" placeholder="例：example@gmail.com" inputmode="email" autocomplete="email">
+      <p class="field-error" id="errEmail"></p>
+      <p class="mail-note">10分ほどで、メールに結果が届きます。<br>メールマガジンも届きますが、簡単に解除できます。</p>
 
-  <!-- 2026-12-22 みかさん: サンプルにしていいかのチェックは最後。最初は空 -->
-  <div class="card">
-    <label class="consent-check" style="font-size:0.85rem; line-height:1.7; font-weight:400;">
-      <input type="checkbox" id="inputSample">
-      この音声を、14日以降もみかの研究のサンプルとして提供してもよい方は、チェックしてください。
-    </label>
-  </div>
+      <label for="inputName">お名前（声タイプ別診断に記載されます） <span class="required">*必須</span></label>
+      <p class="note" style="margin-top:0; margin-bottom:8px;">ハンドルネームでOK</p>
+      <input type="text" id="inputName" placeholder="例：山田太郎" autocomplete="nickname">
+      <p class="field-error" id="errName"></p>
 
-  <!-- 個人情報同意 -->
-  <div class="card consent-section">
-    <details>
-      <summary>個人情報と音声等の取り扱いについて</summary>
-      <div class="consent-body">
-        <!-- 2026-12-22 みかさんOK: 音声と分析の数値をどうするかを、ここに書く -->
-        <p><strong>音声と分析結果の取り扱い</strong></p>
-        <ul>
-          <li>録音した音声は、分析後14日で消します。サンプル提供にチェックした方の音声だけ、研究用に保管いたします。</li>
-          <li>声の高さや響きなどの分析の数値は、診断をよりよくするために保管いたします。数値から声を再生することはできません。</li>
-          <li>音声も数値も、外に公開することはありません。</li>
-        </ul>
-        <p style="margin-top:8px;"><strong>個人情報の利用目的</strong></p>
-        <ul>
-          <li>フォーム結果を、新商品や新サービスの開発、顧客満足向上のヒントにするため</li>
-          <li>DM、電子メールにて、新商品や新サービス、イベントやキャンペーンをご案内するため</li>
-          <li>お問い合わせに対する回答など、業務上の連絡を取るため</li>
-        </ul>
-        <p style="margin-top:8px;"><strong>個人情報の取り扱い</strong></p>
-        <ul>
-          <li>ご記入いただいた個人情報につきましては、紛失や漏洩が発生しないように努めます。</li>
-          <li>ご記入いただいた個人情報は、上記の利用目的のみに使用し、第三者に提供することはございません。</li>
-        </ul>
+      <!-- ここから下の質問は任意 -->
+      <!-- 声を使う場面（任意・1行。12/25 みかさん: 残す） -->
+      <div id="sceneBox">
+        <label for="inputScene">声を使う場面</label>
+        <input type="text" id="inputScene" placeholder="例：接客、営業、プレゼンテーション、配信、日常会話など">
       </div>
-    </details>
-    <label class="consent-check">
-      <input type="checkbox" id="inputConsent">
-      同意する <span class="required">*必須</span>
-    </label>
+
+      <label for="inputWorry">今のご自分の声の悩みなどがあれば教えてください</label>
+      <p class="note" style="margin-top:0; margin-bottom:8px;">診断結果には反映されませんが、ボイストレーナーみかの発信の参考にさせていただきます。</p>
+      <textarea id="inputWorry" placeholder="自由にご記入ください" style="margin-bottom:25px;"></textarea>
+
+      <!-- どこで知りましたか（任意・1つ選ぶ）。URL に ?f= が付いているときは聞かない（f の値をそのまま送る） -->
+      <div id="sourceBox" style="display:none;">
+        <label for="inputSource">どこで声タイプ診断を知りましたか？</label>
+        <select id="inputSource">
+          <option value="">選択してください</option>
+          <option value="instagram投稿">instagram投稿</option>
+          <option value="instagramリール">instagramリール</option>
+          <option value="instagramストーリーズ">instagramストーリーズ</option>
+          <option value="instagramその他">instagramその他</option>
+          <option value="X(旧Twitter)">X(旧Twitter)</option>
+          <option value="note">note</option>
+          <option value="Voicy">Voicy</option>
+          <option value="stand. fm">stand. fm</option>
+          <option value="spotify">spotify</option>
+          <option value="YouTube">YouTube</option>
+          <option value="Udemy">Udemy</option>
+          <option value="その他">その他</option>
+        </select>
+      </div>
+
+      <div class="card">
+        <label class="consent-check" style="font-size:0.85rem; line-height:1.7; font-weight:400;">
+          <input type="checkbox" id="inputSample">
+          この音声を、14日以降もみかの研究のサンプルとして提供してもよい方は、チェックしてください。
+        </label>
+      </div>
+
+      <!-- 個人情報同意 -->
+      <div class="card consent-section">
+        <div data-toriatsukai></div>
+        <label class="consent-check" style="margin-top:18px;">
+          <input type="checkbox" id="inputConsent">
+          同意する <span class="required">*必須</span>
+        </label>
+        <p class="field-error" id="errConsent" style="margin:6px 0 0;"></p>
+      </div>
+
+      <div id="errMail" class="error-msg send-error"></div>
+      <button class="btn btn-submit" id="mailBtn" type="button" onclick="sendMail()">メールで受け取る</button>
+      <button class="btn btn-retry" id="backBtn" type="button" onclick="backToKekka()" style="width:100%;margin-top:10px;">ひとつ前に戻る</button>
+    </div>
   </div>
-
-  <!-- 送信前は「どこに届くか」だけ。⚠️2026-08-11みかさん: 届かないときの話は送信後のページへ移した
-       （まだ起きていない不安を、押す前に渡さない） -->
-  <p style="font-size:0.85rem; color:#666; line-height:1.8; text-align:center; margin:4px 0 14px;">
-    結果は、ご入力のメールアドレスにお届けします。</p>
-
-  <button class="btn btn-submit" id="submitBtn" onclick="submitForm()" disabled>送信する</button>
-  <button class="btn btn-retry" onclick="backToContact()" style="width:100%;margin-top:10px;">ひとつ前に戻る</button>
 </div>
 
-<!-- 送信中オーバーレイ -->
+<!-- 「個人情報と音声等の取り扱いについて」: いまのフォームと同じ文。音声を送る前の画面と、メールの欄の2か所に同じ物を出す -->
+<template id="toriatsukaiTemplate">
+  <details>
+    <summary>個人情報と音声等の取り扱いについて</summary>
+    <div class="consent-body">
+      <p><strong>音声と分析結果の取り扱い</strong></p>
+      <ul>
+        <li>録音した音声は、分析後14日で消します。サンプル提供にチェックした方の音声だけ、研究用に保管いたします。</li>
+        <li>声の高さや響きなどの分析の数値は、診断をよりよくするために保管いたします。数値から声を再生することはできません。</li>
+        <li>音声も数値も、外に公開することはありません。</li>
+      </ul>
+      <p style="margin-top:8px;"><strong>個人情報の利用目的</strong></p>
+      <ul>
+        <li>フォーム結果を、新商品や新サービスの開発、顧客満足向上のヒントにするため</li>
+        <li>DM、電子メールにて、新商品や新サービス、イベントやキャンペーンをご案内するため</li>
+        <li>お問い合わせに対する回答など、業務上の連絡を取るため</li>
+      </ul>
+      <p style="margin-top:8px;"><strong>個人情報の取り扱い</strong></p>
+      <ul>
+        <li>ご記入いただいた個人情報につきましては、紛失や漏洩が発生しないように努めます。</li>
+        <li>ご記入いただいた個人情報は、上記の利用目的のみに使用し、第三者に提供することはございません。</li>
+      </ul>
+    </div>
+  </details>
+</template>
+
+<!-- 送信中オーバーレイ（メールを送るときだけ） -->
 <div class="spinner-overlay" id="spinnerOverlay">
   <div class="spinner"></div>
   <div class="spinner-text">送信中です...</div>
 </div>
 
-<!-- 完了メッセージ -->
-<div class="container success-message" id="successMessage">
-  <div class="success-icon">&#10004;</div>
-  <h2>送信が完了しました！</h2>
-  <p style="font-size:1.05rem;">ありがとうございます！</p>
-
-  <div class="card" style="text-align:left; margin-top:22px; line-height:1.9;">
-    <p style="margin:0;">結果は、ご入力のメールアドレスにお届けします。<br>
-    届かないときは、迷惑メールフォルダをご確認ください。</p>
-    <p style="margin:10px 0 0; font-size:0.9rem; color:#666;">お問い合わせ: <a href="mailto:mail@info.voice-mika.com" style="color:#24358F;">mail@info.voice-mika.com</a></p>
+<!-- ============ 画面5: 送ったあと ============ -->
+<div class="container" id="doneScreen" style="display:none;">
+  <div class="done-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24"><path d="M4.5 12.5l5 5.5L19.5 6" fill="none" stroke="#24358F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </div>
-
-  <p style="margin-top:20px; font-size:0.95rem; color:#666;">
-    どんな声だったか、楽しみにしていてくださいね。</p>
+  <h2>受け付けました</h2>
+  <p>10分ほどで、メールに結果が届きます。<br>楽しみにしていてくださいね。</p>
+  <p class="contact">届かないときは、迷惑メールフォルダをご確認ください。<br>お問い合わせ: <a href="mailto:mail@info.voice-mika.com">mail@info.voice-mika.com</a></p>
 </div>
 
 <script>
   // ============================================================
-  // GAS WebアプリのURL（デプロイ後に書き換えること）
+  // GAS WebアプリのURL（いまのフォーム index.html と同じ受け口。mode=audio / ?ticket= / mode=mail が足された版が要る）
   // ============================================================
   var GAS_URL = 'https://script.google.com/macros/s/AKfycbxfw0Iafjm99Yh3XbhJo8IS460du8de-d2BhKmIkQB3pP4Vc3tjmwPmJw9tbnoh23NV/exec';
   var API_TOKEN = 'voicekarte2026secret';
+  var BEACON_URL = 'https://sagyoudai.micarp1221.workers.dev/api/beacon';
   var MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+  var POLL_MS = 3000;        // タイプが出たか、3秒おきにたずねる
+  var GIVE_UP_MS = 90000;    // 90秒たっても出ないときは「メールでお届け」に切り替える（新Macが止まっている日）
+  var SHARE_BASE = 'https://micarp1221git.github.io/voice-karte-form/';
+  var SHARE_URL = SHARE_BASE + '?f=share';
+
+  // 画面に出すタイプの絵と3行（言葉の正: Vault 06_Projects/20261225_診断の流れ作り替え/タイプの3行_下書き.md）
+  var TYPES = {
+    'くまタイプ':     { key: 'kuma',    animal: 'くま',     lines: ['温かみのある、落ち着いた声。', '聞いている人が、ほっと安心します。', 'そばで聞いていたい、と思われる声です。'] },
+    'ねこタイプ':     { key: 'neko',    animal: 'ねこ',     lines: ['息まじりの、艶のある声。', 'どこかミステリアスで、耳に残ります。', '「この人の声、気になる」と思われる声です。'] },
+    'クジャクタイプ': { key: 'kujaku',  animal: 'クジャク', ct: '22px', lines: ['華やかで、存在感のある声。', '一度聞くと、印象に残ります。', 'つい聞き入ってしまう声です。'] },
+    'いぬタイプ':     { key: 'inu',     animal: 'いぬ',     lines: ['明るくて、親しみやすい声。', '誠実さが、そのまま伝わります。', '「この人なら話しやすい」と思われる声です。'] },
+    'インコタイプ':   { key: 'inko',    animal: 'インコ',   lines: ['明るく、軽やかに弾む声。', '言葉が、はっきり届きます。', '聞いていると、元気が出る声です。'] },
+    'ヒツジタイプ':   { key: 'hitsuji', animal: 'ヒツジ',   lines: ['ゆったり柔らかい、優しい声。', 'ふんわり包みこみます。', '聞いていると、リラックスできる声です。'] },
+    'クジラタイプ':   { key: 'kujira',  animal: 'クジラ', ct: '38px', cr: '-18px',   lines: ['深みのある、低い声。', '静かに話しても、存在感があります。', 'ひと言に、重みが出る声です。'] }
+  };
 
   // --- 録音関連の変数 ---
   var mediaRecorder = null;
@@ -482,17 +605,27 @@
   var timerInterval = null;
   var remainingSeconds = 180;
 
-  // --- 「その他」チェックボックス連動 ---
-  document.getElementById('sourceOtherCheck').addEventListener('change', function() {
-    var textEl = document.getElementById('sourceOtherText');
-    if (this.checked) {
-      textEl.classList.add('active');
-      textEl.focus();
-    } else {
-      textEl.classList.remove('active');
-      textEl.value = '';
-    }
+  // --- 早い道の変数 ---
+  var ticket = '';           // 音声を送ると GAS が返す受付番号
+  var pollTimer = null;
+  var giveUpTimer = null;
+  var resultType = '';
+  var shareFile = null;      // シェア用のカード画像（結果が出たときに先に読んでおく）
+
+  // 計測: ページ名と ?f= だけを作業台へ。名前・メールは送らない。失敗しても何も起きない
+  function beacon(p) {
+    try { navigator.sendBeacon(BEACON_URL, JSON.stringify({ p: p, f: F_MARK })); } catch (e) {}
+  }
+
+  // 「個人情報と音声等の取り扱いについて」を2か所に出す
+  document.querySelectorAll('[data-toriatsukai]').forEach(function (el) {
+    el.appendChild(document.getElementById('toriatsukaiTemplate').content.cloneNode(true));
   });
+
+  // どこから来たかの印（?f=）。付いているときは「どこで知りましたか」を聞かず、この値を音声とメールの両方の送信に入れる
+  var F_MARK = (new URLSearchParams(location.search).get('f') || '').slice(0, 40);
+  if (!F_MARK) document.getElementById('sourceBox').style.display = '';
+  function fieldValue(id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; }   // 欄を外しても送信は動く
 
   // --- 状態管理 ---
   function setState(stateName) {
@@ -511,8 +644,15 @@
     setTimeout(function() { el.classList.remove('active'); }, 6000);
   }
 
+  // 送るボタンのすぐ上に出す案内（消えない）
+  function showSendError(id, msg) {
+    var el = document.getElementById(id);
+    el.textContent = msg || '';
+    el.classList.toggle('active', !!msg);
+  }
+
   function updateSubmitButton() {
-    var btn = document.getElementById('submitBtn');
+    var btn = document.getElementById('sendAudioBtn');
     var accepted = document.getElementById('stateAccepted');
     if (audioBlob && accepted && accepted.classList.contains('active')) {
       btn.disabled = false;
@@ -523,19 +663,18 @@
     }
   }
 
-  // --- 画面の切り替え（声が先・入力があと） ---
-  function showOnly(id) {
-    ['heroScreen', 'formContainer', 'surveyContainer'].forEach(function(s) {
+  // --- 画面の切り替え ---
+  var SCREENS = ['heroScreen', 'seibetsuScreen', 'waitScreen', 'kekkaScreen', 'nyuryokuScreen', 'doneScreen'];
+  function showOnly(id, instant) {
+    SCREENS.forEach(function(s) {
       var el = document.getElementById(s);
       if (el) el.style.display = (s === id) ? 'block' : 'none';
     });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: instant ? 'auto' : 'smooth' });
   }
-  function showFormScreen() { showOnly('formContainer'); }
+  function showFormScreen() { showOnly('seibetsuScreen'); }
   function showHeroScreen() { showOnly('heroScreen'); }
-  function backToContact() { showOnly('formContainer'); }
 
-  // ステップ2 → 3。連絡先だけ先に検査し、原因を各欄の下に赤字で出す
   function setFieldError(inputId, errId, msg) {
     var input = document.getElementById(inputId);
     var err = document.getElementById(errId);
@@ -551,58 +690,50 @@
     return !msg;
   }
 
-  function validateContact(showAll) {
+  function validateGender() {
+    return setFieldError('inputGender', 'errGender', document.getElementById('inputGender').value ? '' : '性別を選択してください');
+  }
+  document.getElementById('inputGender').addEventListener('change', validateGender);
+
+  function validateMail() {
     var email = document.getElementById('inputEmail').value.trim();
     var name = document.getElementById('inputName').value.trim();
-    var gender = document.getElementById('inputGender').value;
-
     var emailMsg = !email ? 'メールアドレスを入力してください'
       : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? 'メールアドレスの形式が正しくないようです（例：example@gmail.com）'
       : '';
-    var nameMsg = !name ? 'お名前を入力してください' : '';
-    var genderMsg = !gender ? '性別を選択してください' : '';
-
     var ok1 = setFieldError('inputEmail', 'errEmail', emailMsg);
-    var ok2 = setFieldError('inputName', 'errName', nameMsg);
-    var ok3 = setFieldError('inputGender', 'errGender', genderMsg);
+    var ok2 = setFieldError('inputName', 'errName', name ? '' : 'お名前を入力してください');
+    var ok3 = setFieldError('inputConsent', 'errConsent', document.getElementById('inputConsent').checked ? '' : '個人情報の取り扱いについて同意してください。');
     return ok1 && ok2 && ok3;
   }
-
-  // 入力し直したら、その場で赤字を消す
-  ['inputEmail', 'inputName', 'inputGender'].forEach(function(id) {
+  // 入力し直したら、その場で赤字を消す（一度「メールで受け取る」を押したあとだけ）
+  var mailTried = false;
+  ['inputEmail', 'inputName', 'inputConsent'].forEach(function(id) {
     var el = document.getElementById(id);
-    if (!el) return;
-    el.addEventListener('input', function() { validateContact(); });
-    el.addEventListener('change', function() { validateContact(); });
+    el.addEventListener('input', function() { if (mailTried) validateMail(); });
+    el.addEventListener('change', function() { if (mailTried) validateMail(); });
   });
 
-  function goSurvey() {
-    if (!validateContact(true)) {
-      var firstErr = document.querySelector('.field-error.active');
-      if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      return;
-    }
-    showOnly('surveyContainer');
-    /* 2026-12-22 ステップ3に来た数 */ try{navigator.sendBeacon('https://sagyoudai.micarp1221.workers.dev/api/beacon',JSON.stringify({p:'karte-step3',f:new URLSearchParams(location.search).get('f')||''}))}catch(e){}
-  }
-
-  // --- リセット ---
+  // --- リセット（やり直す） ---
   function resetAudio() {
+    stopWaiting();
+    ticket = '';
     audioBlob = null;
     audioChunks = [];
     document.getElementById('fileInput').value = '';
     document.getElementById('uploadFilename').textContent = '';
+    showSendError('errSend', '');
     updateSubmitButton();
     setState('stateIdle');
     showHeroScreen();
   }
 
-  // --- 声を確定 → 入力画面へ ---
+  // --- 声を確定 → 性別・年代の画面へ ---
   function acceptAudio() {
     setState('stateAccepted');
     updateSubmitButton();
     showFormScreen();
-    /* 2026-12-22 ステップ2に来た数 */ try{navigator.sendBeacon('https://sagyoudai.micarp1221.workers.dev/api/beacon',JSON.stringify({p:'karte-step2',f:new URLSearchParams(location.search).get('f')||''}))}catch(e){}
+    beacon('karte-step2');   // 録音できた
   }
 
   // ============================================================
@@ -617,16 +748,34 @@
       return;
     }
 
-    audioMimeType = file.type || 'audio/webm';
-    document.getElementById('uploadFilename').textContent = file.name;
-
-    audioBlob = file;
+    // 長さを先に見る: 5秒に届かないファイルは、送る前に同じ案内を出す（12/29 みかさん）。
+    // 長さが読めない形式は、そのまま通す（判定の側でもう一度見ている）
     var url = URL.createObjectURL(file);
-    document.getElementById('audioPlayerAccepted').src = url;
-    setState('stateAccepted');
-    updateSubmitButton();
-    showFormScreen();
-    /* 2026-12-22 ステップ2に来た数（手もとのファイルを使った場合） */ try{navigator.sendBeacon('https://sagyoudai.micarp1221.workers.dev/api/beacon',JSON.stringify({p:'karte-step2',f:new URLSearchParams(location.search).get('f')||''}))}catch(e){}
+    var probe = new Audio();
+    var decided = false;
+    function decide(sec) {
+      if (decided) return;
+      decided = true;
+      if (isFinite(sec) && sec > 0 && sec < MIN_SECONDS) {
+        URL.revokeObjectURL(url);
+        input.value = '';
+        showError(MSG_SHORT);
+        return;
+      }
+      audioMimeType = file.type || 'audio/webm';
+      document.getElementById('uploadFilename').textContent = file.name;
+      audioBlob = file;
+      document.getElementById('audioPlayerAccepted').src = url;
+      setState('stateAccepted');
+      updateSubmitButton();
+      showFormScreen();
+      beacon('karte-step2');   // 録音できた（手もとのファイルを使った場合）
+    }
+    probe.onloadedmetadata = function() { decide(probe.duration); };
+    probe.onerror = function() { decide(NaN); };
+    setTimeout(function() { decide(NaN); }, 3000);
+    probe.preload = 'metadata';
+    probe.src = url;
   }
 
   // ============================================================
@@ -673,6 +822,8 @@
           document.getElementById('audioPlayerAccepted').src = url;
           clearInterval(timerInterval);
           stopMeter();
+          // 5秒に届かない録音は、送る前に録音の画面へ戻す（短いとタイプが散る・12/29 みかさんOK）
+          if (elapsedSeconds < MIN_SECONDS) { resetAudio(); showError(MSG_SHORT); return; }
           setState('stateConfirm');
         };
 
@@ -703,6 +854,8 @@
 
   var MAX_SECONDS = 180;
   var elapsedSeconds = 0;
+  var MIN_SECONDS = 5;
+  var MSG_SHORT = '録音が短かったようです。5秒以上、話してみてください。';
   function beginRecording() {
     if (!mediaRecorder || mediaRecorder.state !== 'inactive') return;
     audioChunks = [];
@@ -774,120 +927,218 @@
     }
   }
 
-  // ============================================================
-  // 「どこで知りましたか」の値を取得
-  // ============================================================
-  function getSourceValues() {
-    var checks = document.querySelectorAll('#sourceGroup input[type="checkbox"]:checked');
-    var values = [];
-    checks.forEach(function(cb) {
-      if (cb.value === 'その他') {
-        var otherText = document.getElementById('sourceOtherText').value.trim();
-        values.push('その他: ' + (otherText || ''));
-      } else {
-        values.push(cb.value);
-      }
-    });
-    return values.join(', ');
+
+  // GAS へ POST（いまのフォームと同じ送り方: text/plain・redirect:follow）
+  function postGas(payload) {
+    payload.token = API_TOKEN;
+    return fetch(GAS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(payload),
+      redirect: 'follow'
+    }).then(function(response) { return response.json(); });
   }
 
   // ============================================================
-  // フォーム送信（fetch で GAS の doPost にPOST）
+  // 音声を送る（性別・年代だけ。メール・名前は送らない）→ 分析中 → 結果
   // ============================================================
-  function submitForm() {
-    var email = document.getElementById('inputEmail').value.trim();
-    var name = document.getElementById('inputName').value.trim();
-    var gender = document.getElementById('inputGender').value;
-    var consent = document.getElementById('inputConsent').checked;
-    var source = getSourceValues();
-    var scene = document.getElementById('inputScene').value.trim();
+  function sendAudio() {
+    if (!audioBlob) { updateSubmitButton(); return; }
+    if (!validateGender()) {
+      document.getElementById('errGender').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    showSendError('errSend', '');
+    document.getElementById('sendAudioBtn').disabled = true;
+    ticket = '';
+    showOnly('waitScreen', true);
+    // 90秒は、ボタンを押した時から数える
+    giveUpTimer = setTimeout(function() { giveUp(); }, GIVE_UP_MS);
 
-    // バリデーション
-    if (!email) { showError('メールアドレスを入力してください。'); return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError('メールアドレスの形式が正しくありません。'); return; }
-    if (!name) { showError('お名前を入力してください。'); return; }
-    if (!gender) { showError('性別を選択してください。'); return; }
-    if (!source) { showError('「どこで声タイプ別診断を知りましたか？」を1つ以上選択してください。'); return; }
-    if (!audioBlob) { showError('音声がありません。最初の画面からやり直してください。'); return; }
-    if (!scene) { showError('「声を使う場面」を入力してください。'); return; }
-    if (!consent) { showError('個人情報の取り扱いについて同意してください。'); return; }
-
-    // 送信中表示
-    document.getElementById('spinnerOverlay').classList.add('active');
-    document.getElementById('submitBtn').disabled = true;
-
-    // 音声をbase64に変換
     var reader = new FileReader();
     reader.onloadend = function() {
-      var base64 = reader.result.split(',')[1];
-
-      var payload = {
-        token: API_TOKEN,
-        audioData: base64,
+      postGas({
+        mode: 'audio',
+        audioData: reader.result.split(',')[1],
         mimeType: audioMimeType.split(';')[0],
-        email: email,
-        name: name,
-        gender: gender,
+        gender: document.getElementById('inputGender').value,
         age: document.getElementById('inputAge').value,
-        job: document.getElementById('inputJob').value,
-        source: source,
-        instagramId: '',
-        xId: '',
-        mention: '',
-        scene: scene,
-        worry: document.getElementById('inputWorry').value.trim(),
-        consent: '同意する' + (document.getElementById('inputSample').checked ? '｜音声サンプル提供: 可' : '｜音声サンプル提供: なし')
-      };
-
-      // GAS にPOST（no-cors ではなく redirect:follow で対応）
-      fetch(GAS_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify(payload),
-        redirect: 'follow'
+        f: F_MARK
       })
-      .then(function(response) { return response.json(); })
       .then(function(result) {
-        document.getElementById('spinnerOverlay').classList.remove('active');
-        if (result.success) {
-          /* 2026-12-07 送り終えた数を経路つきで数える（?f= だけ。名前・メールは送らない。失敗しても何も起きない） */
-          try{navigator.sendBeacon('https://sagyoudai.micarp1221.workers.dev/api/beacon',JSON.stringify({p:'karte-done',f:new URLSearchParams(location.search).get('f')||''}))}catch(e){}
-          finishAndShowThanks();
-        } else {
-          showError(result.message);
-          document.getElementById('submitBtn').disabled = false;
+        if (!result.success || !result.ticket) { backToSend(result.message || '送信が確認できませんでした。もう一度送ってください。'); return; }
+        ticket = result.ticket;
+        beacon('karte-step3');   // 音声を送った
+        if (document.getElementById('waitScreen').style.display === 'block') {
+          pollTimer = setInterval(askType, POLL_MS);
         }
       })
       .catch(function(err) {
-        // GAS は POST 後にリダイレクトするため、CORS でレスポンスが読めない場合がある
-        // その場合でもデータ送信自体は成功している可能性が高い
-        // 🆕2026-12-07 みかさんOK: 届いたか読めなかったときに「ありがとう」を出すと、届いていない人が待ち続ける。
-        //   消えない案内を出して、ボタンはもう一度押せるようにする（届いている人は結果メールが来るので送り直さない）
-        console.log('Response parse error:', err);
-        document.getElementById('spinnerOverlay').classList.remove('active');
-        var el = document.getElementById('errorMsg');
-        el.textContent = '送信が確認できませんでした。数分たっても結果のメールが届かないときは、もう一度送ってください。';
-        el.classList.add('active');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        document.getElementById('submitBtn').disabled = false;
+        console.log('audio post error:', err);
+        backToSend('送信が確認できませんでした。もう一度送ってください。');
       });
     };
-
-    function finishAndShowThanks() {
-      // 🚨 2026-08-11修正: 以前は formContainer しか隠しておらず、
-      //    同意・送信ボタンのある surveyContainer が画面に残ったまま、
-      //    その下に完了メッセージが出ていた（みかさんのスクショで発覚）。
-      ['heroScreen', 'formContainer', 'surveyContainer'].forEach(function (id) {
-        var el = document.getElementById(id);
-        if (el) el.style.display = 'none';
-      });
-      document.getElementById('successMessage').classList.add('active');
-      window.scrollTo({ top: 0, behavior: 'auto' });   // 遷移した感じにする
-    }
-
     reader.readAsDataURL(audioBlob);
   }
+
+  function stopWaiting() {
+    clearInterval(pollTimer); pollTimer = null;
+    clearTimeout(giveUpTimer); giveUpTimer = null;
+  }
+
+  // 音声が届かなかった: 性別・年代の画面に戻して、もう一度押せるようにする
+  function backToSend(msg) {
+    stopWaiting();
+    showOnly('seibetsuScreen', true);
+    updateSubmitButton();
+    showSendError('errSend', msg);
+  }
+
+  var asking = false;
+  function askType() {
+    if (asking || !ticket) return;
+    asking = true;
+    fetch(GAS_URL + '?ticket=' + encodeURIComponent(ticket) + '&_=' + Date.now(), { redirect: 'follow' })
+      .then(function(response) { return response.json(); })
+      .then(function(r) {
+        asking = false;
+        if (!pollTimer) return;                      // もう切り替わったあと
+        if (r.status === 'done' && TYPES[r.type]) { showResult(r.type); }
+        else if (r.status === 'done' || r.status === 'late') { giveUp(); }
+        else if (r.status === 'error') { cannotAnalyze(); }
+      })
+      .catch(function() { asking = false; });        // 通信が一度こけても、次の3秒でまたたずねる
+  }
+
+  // 声を分析できなかった（無音・短すぎるなど）: 録音の画面に戻す
+  function cannotAnalyze() {
+    resetAudio();
+    showError('声をうまく分析できませんでした。もう一度、録音をお願いします。');
+  }
+
+  // タイプが画面に出る
+  function showResult(typeName) {
+    stopWaiting();
+    var t = TYPES[typeName];
+    resultType = typeName;
+    var ch = document.getElementById('resultChar');
+    ch.style.backgroundImage = "url('chars/nuki/" + t.key + "-big.png')";
+    ch.setAttribute('aria-label', t.animal + 'のイラスト');
+    ch.parentNode.style.setProperty('--ct', t.ct || '0px');
+    ch.parentNode.style.setProperty('--cr', t.cr || '-44px');
+    var h = document.getElementById('resultType');
+    h.textContent = typeName;
+    h.style.setProperty('--n', Math.max(5, typeName.length));
+    var charm = document.getElementById('resultCharm');
+    charm.textContent = '';
+    t.lines.forEach(function(line, i) {
+      if (i) charm.appendChild(document.createElement('br'));
+      charm.appendChild(document.createTextNode(line));
+    });
+    showOnly('kekkaScreen', true);
+    beacon('karte-type');    // タイプが画面に出た
+    prepareShare(t);
+  }
+
+  // 90秒たっても出ない・拾うのが遅れた: やり直すか、メールアドレスを入れるかを選んでもらう（入れずに閉じた方には何も届かない）
+  function giveUp() {
+    stopWaiting();
+    if (!ticket) { backToSend('送信が確認できませんでした。もう一度送ってください。'); return; }
+    document.getElementById('okureBox').style.display = '';
+    document.getElementById('backBtn').style.display = 'none';   // 戻る先（結果の画面）が無い
+    showOnly('nyuryokuScreen', true);
+  }
+
+  // ============================================================
+  // 結果をシェアする: スマホは画像（タイプごとのカード）を渡す。使えない端末は、Xへのリンクと画像の保存
+  // ============================================================
+  function shareText() { return 'わたしの声は、' + resultType + 'でした。\nあなたの声、なにタイプ？\n' + SHARE_URL; }
+
+  function prepareShare(t) {
+    shareFile = null;
+    var card = 'cards/' + t.key + '.png';
+    // 共有の画面を出せない端末（パソコンなど）は、Xの投稿画面を開く。タイプごとのページ（t/<key>.html）のカードの絵が出る
+    document.getElementById('shareBtn').href = 'https://x.com/intent/post?text=' +
+      encodeURIComponent('わたしの声は、' + resultType + 'でした。\nあなたの声、なにタイプ？') +
+      '&url=' + encodeURIComponent(SHARE_BASE + 't/' + t.key + '.html');
+    // 押した瞬間に渡せるよう、先に読んでおく（iOS は、押してから時間がたつとシェアの画面を出せない）
+    fetch(card).then(function(r) { return r.ok ? r.blob() : null; }).then(function(b) {
+      if (b) { try { shareFile = new File([b], 'koe-type-' + t.key + '.png', { type: 'image/png' }); } catch (e) { shareFile = null; } }
+    }).catch(function() {});
+  }
+
+  // 届く紙の見本を大きく見る
+  function openSample(n) {
+    document.getElementById('sampleBigImg').src = 'sample/kami_' + n + '.jpg';
+    document.getElementById('sampleBig').classList.add('active');
+  }
+
+  // シェアする: スマホは、カードの画像だけを共有の画面へ渡す。
+  // 画像だけにするのは、文やリンクを一緒に渡すと、並ぶアプリが減るため（12/25 みかさんの試しで X とインスタが出なかった）
+  function shareResult() {
+    var data = shareFile ? { files: [shareFile] } : null;
+    if (data && navigator.canShare && navigator.canShare(data)) {
+      navigator.share(data).catch(function() {});
+      return false;
+    }
+    return true;
+  }
+
+  // 結果の画面の「メールで受け取る」→ 入力の画面へ。「ひとつ前に戻る」で結果の画面へ
+  function openMail() {
+    document.getElementById('okureBox').style.display = 'none';
+    document.getElementById('backBtn').style.display = '';
+    showOnly('nyuryokuScreen', true);
+    beacon('karte-mail-open');   // 入力の画面を開いた
+  }
+  function backToKekka() { showOnly('kekkaScreen', true); }
+
+  // ============================================================
+  // メールで受け取る: 受付番号＋メール＋お名前ほかを送る（音声は送り直さない）
+  // ============================================================
+  function sendMail() {
+    mailTried = true;
+    if (!validateMail()) {
+      var firstErr = document.querySelector('#nyuryokuScreen .field-error.active');
+      if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    showSendError('errMail', '');
+    document.getElementById('spinnerOverlay').classList.add('active');
+    document.getElementById('mailBtn').disabled = true;
+
+    postGas({
+      mode: 'mail',
+      ticket: ticket,
+      email: document.getElementById('inputEmail').value.trim(),
+      name: document.getElementById('inputName').value.trim(),
+      f: F_MARK,
+      source: F_MARK ? '' : fieldValue('inputSource'),
+      scene: fieldValue('inputScene'),
+      worry: fieldValue('inputWorry'),
+      consent: '同意する' + (document.getElementById('inputSample').checked ? '｜音声サンプル提供: 可' : '｜音声サンプル提供: なし')
+    })
+    .then(function(result) {
+      document.getElementById('spinnerOverlay').classList.remove('active');
+      if (result.success) {
+        beacon('karte-done');    // メールを送った
+        showOnly('doneScreen', true);
+      } else {
+        showSendError('errMail', result.message);
+        document.getElementById('mailBtn').disabled = false;
+      }
+    })
+    .catch(function(err) {
+      // 届いたか読めなかったときに「受け付けました」を出すと、届いていない人が待ち続ける（2026-12-07 みかさんOK の文）
+      // 同じ受付番号で送り直しても、GAS 側で行は1つだけになる
+      console.log('mail post error:', err);
+      document.getElementById('spinnerOverlay').classList.remove('active');
+      showSendError('errMail', '送信が確認できませんでした。数分たっても結果のメールが届かないときは、もう一度送ってください。');
+      document.getElementById('mailBtn').disabled = false;
+    });
+  }
 </script>
+
 
 <script>/* 訪問の計測（2026-09-30・媒体別ダッシュボード）: ページ名と ?f= だけを作業台へ。名前・メールは送らない。失敗しても何も起きない */try{var q=new URLSearchParams(location.search);navigator.sendBeacon('https://sagyoudai.micarp1221.workers.dev/api/beacon',JSON.stringify({p:'karte',f:q.get('f')||'',t:q.get('type')||''}))}catch(e){}</script>
 </body>
