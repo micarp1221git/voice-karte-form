@@ -248,6 +248,8 @@
     .share { margin-top: 10px; }
     .share .btn-share { min-height: 48px; }
     .more { margin-top: 12px; padding-top: 14px; }
+    /* 見出しは幅のせまいスマホでも1行（2行になるとボタンが画面の下に出る） */
+    .more h2 { white-space: nowrap; font-size: min(1.05rem, calc((100vw - 48px) / 20.3)); }
     /* 「サンプル」の札は絵の左上に重ねる（1行ぶん上に詰める） */
     .more .samples { position: relative; margin-top: 10px; }
     .more .sample-note { position: absolute; z-index: 1; left: -1.5px; top: -1.5px; margin: 0; padding: 1px 7px 2px; color: var(--white); background: var(--ink); font-size: .68rem; }
