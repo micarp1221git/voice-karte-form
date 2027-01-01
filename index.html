@@ -239,6 +239,20 @@
     .gets li { position: relative; padding-left: 1.2em; font-size: .9rem; font-weight: 650; line-height: 1.65; }
     .gets li::before { content: '・'; position: absolute; left: 0; }
     .more-btn { margin-top: 14px; }
+    /* 2027-01-01: サンプルの絵の下のボタンまでを1画面に入れる（みかさん「何がもらえるかわからないのにボタン押したくない」）。主役（タイプ名）の大きさは変えず、まわりの余白と絵の大きさで詰める */
+    #kekkaScreen { padding-top: 6px; }
+    .result { --cb: 0px; min-height: calc(148px + var(--ct) - var(--cb)); }
+    .result-pre { padding-top: 14px; }
+    .result-char { width: 160px; height: 160px; }
+    .charm { line-height: 1.6; }
+    .share { margin-top: 10px; }
+    .share .btn-share { min-height: 48px; }
+    .more { margin-top: 12px; padding-top: 14px; }
+    /* 「サンプル」の札は絵の左上に重ねる（1行ぶん上に詰める） */
+    .more .samples { position: relative; margin-top: 10px; }
+    .more .sample-note { position: absolute; z-index: 1; left: -1.5px; top: -1.5px; margin: 0; padding: 1px 7px 2px; color: var(--white); background: var(--ink); font-size: .68rem; }
+    .more-btn { margin-top: 10px; }
+    .more .gets { margin-top: 12px; }
     .mail { margin-top: 0; }
     .okure-title { font-size: 1.05rem; font-weight: 700; line-height: 1.7; }
     #okureBox { margin-bottom: 26px; }
@@ -437,22 +451,21 @@
   </div>
 
   <div class="more" id="moreBox">
-    <h2 id="moreTitle">あなたの声の詳しい結果を、<br>メールでお届けします</h2>
+    <h2 id="moreTitle">さらにくわしい分析内容を、お届けできます</h2>
 
     <!-- メールで届く紙3枚の見本。押すと大きく見られる -->
-    <p class="sample-note">サンプル</p>
     <div class="samples">
+      <p class="sample-note">サンプル</p>
       <button type="button" onclick="openSample(1)"><img src="sample/kami_1.jpg" alt="6項目の点数とグラフのサンプル" width="720" height="960"></button>
       <button type="button" onclick="openSample(2)"><img src="sample/kami_2.jpg" alt="診断文のサンプル" width="720" height="960"></button>
       <button type="button" onclick="openSample(3)"><img src="sample/kami_3.jpg" alt="声の響きの説明のサンプル" width="720" height="960"></button>
     </div>
+    <button class="btn btn-submit more-btn" type="button" onclick="openMail()">くわしい分析内容を受け取る</button>
     <ul class="gets">
       <li>あなたの声の6項目の点数とグラフ</li>
       <li>あなたの声について書いた診断文</li>
       <li>あなた向けの声の使い方を1つ</li>
     </ul>
-
-    <button class="btn btn-submit more-btn" type="button" onclick="openMail()">メールで受け取る</button>
   </div>
 </div>
 <div class="sample-big" id="sampleBig" onclick="this.classList.remove('active')"><img id="sampleBigImg" alt="メールで届く紙のサンプル"></div>
@@ -469,7 +482,7 @@
       <label for="inputEmail">メールアドレス <span class="required">*必須</span></label>
       <input type="text" id="inputEmail" placeholder="例：example@gmail.com" inputmode="email" autocomplete="email">
       <p class="field-error" id="errEmail"></p>
-      <p class="mail-note">10分ほどで、メールに結果が届きます。<br>メールマガジンも届きますが、簡単に解除できます。</p>
+      <p class="mail-note">10分ほどで、メールに結果が届きます。<br>メールマガジンが届きます。解除はかんたんにできます。</p>
 
       <label for="inputName">お名前（声タイプ別診断に記載されます） <span class="required">*必須</span></label>
       <p class="note" style="margin-top:0; margin-bottom:8px;">ハンドルネームでOK</p>
@@ -590,11 +603,11 @@
   var TYPES = {
     'くまタイプ':     { key: 'kuma',    animal: 'くま',     lines: ['温かみのある、落ち着いた声。', '聞いている人が、ほっと安心します。', 'そばで聞いていたい、と思われる声です。'] },
     'ねこタイプ':     { key: 'neko',    animal: 'ねこ',     lines: ['息まじりの、艶のある声。', 'どこかミステリアスで、耳に残ります。', '「この人の声、気になる」と思われる声です。'] },
-    'クジャクタイプ': { key: 'kujaku',  animal: 'クジャク', ct: '22px', lines: ['華やかで、存在感のある声。', '一度聞くと、印象に残ります。', 'つい聞き入ってしまう声です。'] },
+    'クジャクタイプ': { key: 'kujaku',  animal: 'クジャク', ct: '8px', lines: ['華やかで、存在感のある声。', '一度聞くと、印象に残ります。', 'つい聞き入ってしまう声です。'] },
     'いぬタイプ':     { key: 'inu',     animal: 'いぬ',     lines: ['明るくて、親しみやすい声。', '誠実さが、そのまま伝わります。', '「この人なら話しやすい」と思われる声です。'] },
     'インコタイプ':   { key: 'inko',    animal: 'インコ',   lines: ['明るく、軽やかに弾む声。', '言葉が、はっきり届きます。', '聞いていると、元気が出る声です。'] },
     'ヒツジタイプ':   { key: 'hitsuji', animal: 'ヒツジ',   lines: ['ゆったり柔らかい、優しい声。', 'ふんわり包みこみます。', '聞いていると、リラックスできる声です。'] },
-    'クジラタイプ':   { key: 'kujira',  animal: 'クジラ', ct: '38px', cr: '-18px',   lines: ['深みのある、低い声。', '静かに話しても、存在感があります。', 'ひと言に、重みが出る声です。'] }
+    'クジラタイプ':   { key: 'kujira',  animal: 'クジラ', ct: '24px', cb: '20px', cr: '-18px',   lines: ['深みのある、低い声。', '静かに話しても、存在感があります。', 'ひと言に、重みが出る声です。'] }
   };
 
   // --- 録音関連の変数 ---
@@ -1026,6 +1039,7 @@
     ch.setAttribute('aria-label', t.animal + 'のイラスト');
     ch.parentNode.style.setProperty('--ct', t.ct || '0px');
     ch.parentNode.style.setProperty('--cr', t.cr || '-44px');
+    ch.parentNode.style.setProperty('--cb', t.cb || '0px');   // 絵の下の空き（クジラは横長で下が空く）
     var h = document.getElementById('resultType');
     h.textContent = typeName;
     h.style.setProperty('--n', Math.max(5, typeName.length));
